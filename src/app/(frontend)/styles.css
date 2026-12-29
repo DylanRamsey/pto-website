@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@plugin "@tailwindcss/typography";
+
+/* Brand colors: placeholders until the PTO's colors/logo are chosen. */
+@theme {
+  --color-brand: #1f4e79;
+  --color-brand-accent: #f2b134;
+  --color-ink: #1f2933;
+  --color-paper: #fbfaf7;
+}
