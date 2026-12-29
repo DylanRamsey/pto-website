@@ -67,7 +67,9 @@ export default buildConfig({
   },
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URI || '',
+      // DATABASE_URL is what `neon init` and Vercel's Neon integration
+      // write; DATABASE_URI is the Payload/Sarasota Plus name. Either works.
+      connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',
     },
     // Dev auto-pushes schema changes; production only ever changes through
     // committed migrations in src/migrations (run by `vercel-build`). Every

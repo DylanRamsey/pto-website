@@ -14,7 +14,10 @@ npm install
 npm run dev                   # http://localhost:3000, admin at /admin
 ```
 
-For local Docker Postgres use
+The repo is linked to Neon (`neon.ts`, `.neon`). `neon checkout <branch>`
+writes that branch's `DATABASE_URL` into `.env.local`; never point local dev
+at the `production` branch, since dev mode auto-pushes schema changes.
+For local Docker Postgres instead, set
 `DATABASE_URI=postgresql://pto:pto@127.0.0.1:5432/pto`.
 Generate a secret with `openssl rand -hex 32`.
 

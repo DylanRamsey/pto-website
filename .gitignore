@@ -29,3 +29,4 @@ playwright/.cache/
 .DS_Store
 *.pem
 npm-debug.log*
+.neon
