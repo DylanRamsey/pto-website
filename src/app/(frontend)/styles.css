@@ -1,10 +1,30 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
 
-/* Brand colors: placeholders until the PTO's colors/logo are chosen. */
+/*
+ * Brand tokens, sampled from the Figma homepage.
+ *   teal   #57c5ca  header, accents, buttons on orange
+ *   orange #ed7701  primary buttons, "Get Involved" band, rules
+ *   navy   #1f3f52  newsletter band, calendar, footer
+ *   slate  #416677  section headings on white
+ *   cream  #f8f7ef  inputs, calendar cells, text on navy
+ */
 @theme {
-  --color-brand: #1f4e79;
-  --color-brand-accent: #f2b134;
-  --color-ink: #1f2933;
-  --color-paper: #fbfaf7;
+  --color-pto-teal: #57c5ca;
+  --color-pto-teal-light: #bfe9eb;
+  --color-pto-orange: #ed7701;
+  --color-pto-orange-soft: #f88a3a;
+  --color-pto-navy: #1f3f52;
+  --color-pto-slate: #416677;
+  --color-pto-cream: #f8f7ef;
+
+  /* Elms Sans: body + section headings. Roboto: nav + hero. Poppins: form labels. */
+  --font-sans: var(--font-elms-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-roboto: var(--font-roboto-family), ui-sans-serif, system-ui, sans-serif;
+  --font-poppins: var(--font-poppins-family), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Elms Sans is set wide in the design. */
+body {
+  letter-spacing: 0.02em;
 }

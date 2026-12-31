@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      // Static brand assets in public/brand (logo).
+      {
+        pathname: '/brand/**',
+      },
     ],
     // UploadThing serves media from these hosts; next/image blocks them
     // unless listed.

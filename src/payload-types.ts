@@ -67,6 +67,10 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    events: Event;
+    sponsors: Sponsor;
+    'volunteer-signups': VolunteerSignup;
+    'newsletter-signups': NewsletterSignup;
     users: User;
     media: Media;
     'payload-kv': PayloadKv;
@@ -76,6 +80,10 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    events: EventsSelect<false> | EventsSelect<true>;
+    sponsors: SponsorsSelect<false> | SponsorsSelect<true>;
+    'volunteer-signups': VolunteerSignupsSelect<false> | VolunteerSignupsSelect<true>;
+    'newsletter-signups': NewsletterSignupsSelect<false> | NewsletterSignupsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -87,8 +95,16 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    homepage: Homepage;
+    navigation: Navigation;
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    homepage: HomepageSelect<false> | HomepageSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -116,6 +132,149 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * PTO events. Published events show on the homepage and calendar.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  /**
+   * e.g. "Spirit Night: Culver's" or "Trunk-or-Treat"
+   */
+  title: string;
+  /**
+   * Optional short name for the small calendar squares, e.g. "Spirit Night". Uses the title when blank.
+   */
+  calendarLabel?: string | null;
+  /**
+   * The web address for this item. Leave blank to make one from the title.
+   */
+  slug: string;
+  /**
+   * Wide photo or flyer for the event card (landscape works best). No identifiable students without permission.
+   */
+  headerImage?: (number | null) | Media;
+  date: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  /**
+   * Where it happens, e.g. "School cafeteria" or a restaurant address.
+   */
+  location?: string | null;
+  /**
+   * Details parents need: what to bring, who it is for, how it helps.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional SignUpGenius (or similar) link if this event needs volunteers.
+   */
+  volunteerLink?: string | null;
+  category: 'fundraiser' | 'meeting' | 'family-night' | 'spirit-day' | 'teacher-appreciation' | 'no-school' | 'other';
+  /**
+   * Only "Published" items appear on the website. Editors can save drafts; a board member publishes them.
+   */
+  status: 'draft' | 'published';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Describe the image for screen readers, e.g. "Parents serving food at the fall festival". Do not name students.
+   */
+  alt: string;
+  _key?: string | null;
+  prefix?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Local businesses that support the PTO. Pick the homepage "Featured Business Partner" under Homepage.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors".
+ */
+export interface Sponsor {
+  id: number;
+  name: string;
+  /**
+   * Logo or storefront photo. Square-ish images fit the homepage card best.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Where clicking the partner card goes.
+   */
+  website?: string | null;
+  tier?: ('gold' | 'silver' | 'bronze' | 'community') | null;
+  /**
+   * Untick when a sponsorship ends to hide the partner from the site.
+   */
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Parents who filled in "Get Involved!". Visible to board members and admins only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "volunteer-signups".
+ */
+export interface VolunteerSignup {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string | null;
+  teacherName?: string | null;
+  comments?: string | null;
+  /**
+   * Tick once someone on the board has reached out.
+   */
+  followedUp?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People who subscribed on the website. Visible to board members and admins only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-signups".
+ */
+export interface NewsletterSignup {
+  id: number;
+  email: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -152,30 +311,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  /**
-   * Describe the image for screen readers, e.g. "Parents serving food at the fall festival". Do not name students.
-   */
-  alt: string;
-  _key?: string | null;
-  prefix?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -198,6 +333,22 @@ export interface PayloadKv {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'sponsors';
+        value: number | Sponsor;
+      } | null)
+    | ({
+        relationTo: 'volunteer-signups';
+        value: number | VolunteerSignup;
+      } | null)
+    | ({
+        relationTo: 'newsletter-signups';
+        value: number | NewsletterSignup;
+      } | null)
     | ({
         relationTo: 'users';
         value: number | User;
@@ -247,6 +398,63 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  calendarLabel?: T;
+  slug?: T;
+  headerImage?: T;
+  date?: T;
+  startTime?: T;
+  endTime?: T;
+  location?: T;
+  description?: T;
+  volunteerLink?: T;
+  category?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sponsors_select".
+ */
+export interface SponsorsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  website?: T;
+  tier?: T;
+  active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "volunteer-signups_select".
+ */
+export interface VolunteerSignupsSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
+  email?: T;
+  phone?: T;
+  teacherName?: T;
+  comments?: T;
+  followedUp?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-signups_select".
+ */
+export interface NewsletterSignupsSelect<T extends boolean = true> {
+  email?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -331,6 +539,166 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage".
+ */
+export interface Homepage {
+  id: number;
+  heroKicker?: string | null;
+  heroHeadline?: string | null;
+  heroHeadlineAccent?: string | null;
+  heroText?: string | null;
+  /**
+   * Photos that rotate beside the headline. Landscape photos of volunteers and events work best.
+   */
+  heroImages?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  announcementEnabled?: boolean | null;
+  /**
+   * One short line shown above the hero, e.g. "Book Fair is this week!"
+   */
+  announcementText?: string | null;
+  announcementLink?: string | null;
+  newsletterHeading?: string | null;
+  /**
+   * Shown beside "Our Next Event!". Leave blank to pick a random active partner on each visit.
+   */
+  featuredSponsor?: (number | null) | Sponsor;
+  getInvolvedHeading?: string | null;
+  getInvolvedText?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  /**
+   * Menu links in order. On desktop the first half sits left of the logo and the rest to the right. The "Join PTO!" button is added automatically.
+   */
+  headerLinks?:
+    | {
+        label: string;
+        /**
+         * A page on this site (/events) or a full web address.
+         */
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  footerLinks?:
+    | {
+        label: string;
+        /**
+         * A page on this site (/events) or a full web address.
+         */
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  schoolName?: string | null;
+  /**
+   * Shown to parents as the way to reach the PTO.
+   */
+  contactEmail?: string | null;
+  /**
+   * Where the orange "Join PTO!" buttons go: a membership/dues page (MemberHub, Zeffy, etc.) or /join.
+   */
+  joinUrl?: string | null;
+  /**
+   * The PTO donation page (PayPal, Zeffy, etc.).
+   */
+  donateUrl?: string | null;
+  facebookUrl?: string | null;
+  instagramUrl?: string | null;
+  /**
+   * Optional small print, e.g. "Fruitville PTO is a 501(c)(3) nonprofit."
+   */
+  footerText?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage_select".
+ */
+export interface HomepageSelect<T extends boolean = true> {
+  heroKicker?: T;
+  heroHeadline?: T;
+  heroHeadlineAccent?: T;
+  heroText?: T;
+  heroImages?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  announcementEnabled?: T;
+  announcementText?: T;
+  announcementLink?: T;
+  newsletterHeading?: T;
+  featuredSponsor?: T;
+  getInvolvedHeading?: T;
+  getInvolvedText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  headerLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  footerLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  schoolName?: T;
+  contactEmail?: T;
+  joinUrl?: T;
+  donateUrl?: T;
+  facebookUrl?: T;
+  instagramUrl?: T;
+  footerText?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
